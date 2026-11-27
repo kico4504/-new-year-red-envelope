@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#8d1721">
+<title>新年撈紅包</title>
+<style>
+:root{--red:#a51f2b;--gold:#ffd45b;--cream:#fff4d5;--ink:#42151a}
+*{box-sizing:border-box} body{margin:0;background:#64131d;color:var(--cream);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;user-select:none;overflow:hidden}
+#app{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 15%,#d94b35 0,#8d1721 48%,#45101a 100%)}
+.panel{width:min(100%,520px);border:4px solid var(--gold);border-radius:22px;background:linear-gradient(160deg,#a92a2e,#651622);box-shadow:0 8px 0 #3b1017,0 16px 30px #21080c99;padding:16px;text-align:center}
+h1{margin:4px 0 6px;color:#ffe28a;text-shadow:3px 3px #70202a;font-size:clamp(28px,7vw,42px);letter-spacing:2px}
+.sub{color:#ffe9bb;margin:0 0 14px;font-size:14px}
+.section{background:#5b1420aa;border:2px solid #e6a83f;border-radius:14px;padding:12px;margin:10px 0}
+label{display:block;font-size:14px;color:#ffe8b4;margin-bottom:6px}
+select,input{background:#fff4d5;color:#531820;border:2px solid #e6a83f;border-radius:9px;padding:8px;font-size:16px;font-weight:700}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.characters{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.char{background:#f9df9a;color:#51151b;border:2px solid #d18b2e;border-radius:10px;padding:6px 2px;font-size:25px;cursor:pointer}
+.char small{display:block;font-size:11px;font-weight:800}.char.active{outline:3px solid #fff2a5;background:#fff2c6;transform:translateY(-2px)}
+button{border:0;cursor:pointer;font-weight:900}
+.primary{background:linear-gradient(#ffe78b,#f6ad31);color:#6b1b1d;border:3px solid #fff0a8;border-radius:14px;padding:12px 20px;font-size:20px;box-shadow:0 4px 0 #8b3b1c;width:100%;margin-top:8px}
+.hint{font-size:12px;color:#ffe4b0;line-height:1.6}
+#game{display:none;width:min(100%,520px)}
+.hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.hud span{background:#57141f;border:2px solid #e8b64c;border-radius:10px;padding:7px 10px;font-weight:900;flex:1;text-align:center}
+#stage{position:relative;height:min(68dvh,620px);min-height:390px;border:4px solid #ffd76c;border-radius:18px;overflow:hidden;background:linear-gradient(#391a3e 0%,#9b3340 65%,#e68b45 100%);box-shadow:inset 0 0 35px #230a22}
+#stage:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 15%,#ffe8a555 0 2px,transparent 3px),radial-gradient(circle at 80% 28%,#ffe8a555 0 2px,transparent 3px),radial-gradient(circle at 60% 60%,#ffe8a555 0 2px,transparent 3px);background-size:90px 90px;pointer-events:none}
+#ground{position:absolute;bottom:0;width:100%;height:32px;background:repeating-linear-gradient(90deg,#5d251e 0 22px,#78301f 22px 44px);border-top:4px solid #f4b94c}
+#basket{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);font-size:54px;filter:drop-shadow(2px 3px 1px #351016);z-index:3}
+.fall{position:absolute;top:-45px;transform:translateX(-50%);font-size:30px;z-index:2;filter:drop-shadow(1px 2px 1px #321016)}
+.note{font-size:12px;font-weight:1000;border:2px solid #fff4d5;border-radius:4px;padding:5px 7px;box-shadow:2px 3px #321016;letter-spacing:-1px}
+.n100{background:#e94b59;color:#fff}.n500{background:#a87955;color:#fff}.n1000{background:#4e8bdc;color:#fff}.n2000{background:#9c63c8;color:#fff}
+.controls{display:flex;gap:12px;margin-top:9px}
+.ctrl{flex:1;border-radius:13px;padding:12px;background:#f7cb62;color:#5b1b1d;font-size:22px;border:2px solid #fff0aa;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#2a071dcc;z-index:5;padding:20px}
+#overlay .box{background:#8e202a;border:3px solid #ffd76c;border-radius:18px;padding:20px;width:100%;text-align:center}
+#overlay h2{color:#ffe38a;font-size:30px;margin:0 0 8px}
+.hidden{display:none!important}
+@media(max-height:700px){#stage{height:58dvh;min-height:340px}.panel{padding:11px}.section{padding:9px;margin:7px 0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="menu" class="panel">
+    <div style="font-size:30px">🏮 🧧 🏮</div>
+    <h1>新年撈紅包</h1>
+    <p class="sub">接住好運，把財氣通通撈進竹籃！</p>
+    <div class="section">
+      <label>① 選擇你的生肖角色</label>
+      <div class="characters" id="characters"></div>
+    </div>
+    <div class="section">
+      <label>② 家長遊戲設定</label>
+      <div class="settings">
+        <div><label for="duration">遊戲時間</label><select id="duration"><option value="30">30 秒</option><option value="45" selected>45 秒</option><option value="60">60 秒</option></select></div>
+        <div><label for="cap">每局獎勵上限</label><select id="cap"><option value="1000">NT$1,000</option><option value="3000">NT$3,000</option><option value="5000" selected>NT$5,000</option></select></div>
+      </div>
+    </div>
+    <button class="primary" id="start">開始撈紅包！</button>
+    <p class="hint">操作：按住左右按鈕移動竹籃，也可在遊戲畫面左右滑動。<br>炸彈會扣 NT$50；道具可帶來短暫加成。金額不會超過家長設定上限。</p>
+  </main>
+
+  <main id="game">
+    <div class="hud"><span>⏱ <b id="time">45</b>s</span><span>🧧 NT$ <b id="score">0</b></span><span>可得額度 NT$ <b id="best">5000</b></span></div>
+    <div id="stage">
+      <div id="basket">🧺</div><div id="ground"></div>
+      <div id="overlay" class="hidden"><div class="box"><h2 id="resultTitle">時間到！</h2><p id="resultText"></p><button class="primary" id="again">再玩一次</button><button class="primary" id="back" style="background:#f7dba0">返回設定</button></div></div>
+    </div>
+    <div class="controls"><button class="ctrl" id="left">◀ 左移</button><button class="ctrl" id="right">右移 ▶</button></div>
+    <p class="hint" id="powerText">撈到道具會啟動短暫效果！</p>
+  </main>
+</div>
+<script>
+const zodiac=[["🐭","鼠"],["🐮","牛"],["🐯","虎"],["🐰","兔"],["🐲","龍"],["🐍","蛇"],["🐴","馬"],["🐑","羊"],["🐵","猴"],["🐔","雞"],["🐶","狗"],["🐷","豬"]];
+let selected=0, running=false, score=0, remaining=45, cap=5000, x=.5, last=0, spawn=0, items=[], raf=0, keys={left:false,right:false}, effects={};
+const $=id=>document.getElementById(id), stage=$("stage"), basket=$("basket");
+zodiac.forEach(([emoji,name],i)=>{let b=document.createElement("button");b.className="char"+(i===0?" active":"");b.innerHTML=emoji+"<small>"+name+"</small>";b.onclick=()=>{selected=i;document.querySelectorAll(".char").forEach((e,j)=>e.classList.toggle("active",j===i))};$("characters").appendChild(b)});
+function fmt(n){return Math.max(0,Math.floor(n)).toLocaleString("en-US")}
+function setBasket(){basket.style.left=(x*100)+"%"}
+function start(){cancelAnimationFrame(raf);items.forEach(o=>o.el.remove());items=[];score=0;remaining=Number($("duration").value);cap=Number($("cap").value);x=.5;effects={};$("score").textContent="0";$("time").textContent=remaining;$("best").textContent="0";$("menu").style.display="none";$("game").style.display="block";$("overlay").classList.add("hidden");$("powerText").textContent="撈到道具會啟動短暫效果！";basket.textContent=zodiac[selected][0]+"🧺";setBasket();running=true;last=performance.now();spawn=0;raf=requestAnimationFrame(loop)}
+function addScore(n){score=Math.min(cap,Math.max(0,score+n));$("score").textContent=fmt(score)}
+function spawnItem(){let r=Math.random(), type, icon, value=0, cls="";
+ if(r<.32){type="cash";let a=[100,500,1000,2000][Math.floor(Math.random()*4)];value=a;icon="鈔票";cls="note n"+a}
+ else if(r<.57){type="coin";value=[1,5,10,50][Math.floor(Math.random()*4)];icon="🪙"}
+ else if(r<.76){type="bonus";value=[100,200,300][Math.floor(Math.random()*3)];icon=["🧧","🧧","🪙"][Math.floor(Math.random()*3)]}
+ else if(r<.84){type="bomb";icon="💣"}
+ else if(r<.94){type="power";icon=["🧲","🥅","⌛","🛡️","✨"][Math.floor(Math.random()*5)]}
+ else {type="gold";value=500;icon="🏆"}
+ let el=document.createElement("div");el.className="fall";if(cls){el.classList.add("note",cls.split(" ")[1]);el.textContent=type==="cash"?String(value):""}else el.textContent=icon;
+ stage.appendChild(el);let obj={el,type,value,x:.05+Math.random()*.9,y:-.04,speed:.24+Math.random()*.12};items.push(obj);place(obj)}
+function place(o){o.el.style.left=(o.x*100)+"%";o.el.style.top=(o.y*100)+"%"}
+function loop(now){if(!running)return;let dt=Math.min(.05,(now-last)/1000);last=now;remaining-=dt;if(remaining<=0){remaining=0;end();return}
+ let speed=1+(Number($("duration").value)-remaining)/Number($("duration").value)*1.2;
+ let interval=Math.max(.28,.8-(speed-1)*.28);spawn+=dt;if(spawn>interval){spawn=0;spawnItem()}
+ let move=(keys.left?-1:0)+(keys.right?1:0);x=Math.max(.06,Math.min(.94,x+move*dt*1.25));setBasket();
+ let br=stage.getBoundingClientRect(), basketY=br.height-68;
+ for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=dt*o.speed*speed*(effects.slow?0.55:1);place(o);
+   let px=o.x*br.width, py=o.y*br.height;
+   if(py>basketY-8 && py<basketY+42 && Math.abs(px-x*br.width)<(effects.wide?68:43)){
+     if(o.type==="bomb"){if(effects.shield){delete effects.shield;$("powerText").textContent="護身符替你擋下炸彈！"}else{addScore(-50);$("powerText").textContent="碰到炸彈！扣除 NT$50"}}
+     else if(o.type==="power"){let p=["wide","slow","shield","double"][Math.floor(Math.random()*4)];effects[p]=p==="shield"?1:performance.now()+6000;$("powerText").textContent=({wide:"捕撈範圍擴大 6 秒！",slow:"落下速度減慢 6 秒！",shield:"護身效果啟動 6 秒！",double:"加倍效果啟動 6 秒！"})[p]}
+     else {let v=o.value*(effects.double?2:1);addScore(v);$("powerText").textContent="撈到好運！ +NT$"+fmt(v)}
+     o.el.remove();items.splice(i,1);continue
+   }
+   if(o.y>1.08){o.el.remove();items.splice(i,1)}
+ }
+ let t=performance.now();for(let k in effects)if(k!=="shield"&&effects[k]<t)delete effects[k];
+ $("time").textContent=Math.ceil(remaining);$("best").textContent=fmt(cap-score);
+ raf=requestAnimationFrame(loop)}
+function end(){running=false;cancelAnimationFrame(raf);$("resultTitle").textContent=score>=cap?"恭喜！達成獎勵上限":"時間到！";$("resultText").innerHTML="本局撈到<br><strong style='font-size:32px;color:#ffe58c'>NT$ "+fmt(score)+"</strong><br><small>獎勵上限：NT$ "+fmt(cap)+"</small>";$("overlay").classList.remove("hidden")}
+function back(){running=false;cancelAnimationFrame(raf);$("game").style.display="none";$("menu").style.display="block"}
+$("start").onclick=start;$("again").onclick=start;$("back").onclick=back;
+function hold(id,key){let el=$(id);let on=e=>{e.preventDefault();keys[key]=true},off=e=>{e.preventDefault();keys[key]=false};el.addEventListener("pointerdown",on);["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,off))}
+hold("left","left");hold("right","right");
+window.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")keys.left=true;if(e.key==="ArrowRight")keys.right=true});
+window.addEventListener("keyup",e=>{if(e.key==="ArrowLeft")keys.left=false;if(e.key==="ArrowRight")keys.right=false});
+let touchStart=null;stage.addEventListener("pointerdown",e=>{if(e.target.closest("#overlay"))return;touchStart=e.clientX});stage.addEventListener("pointermove",e=>{if(touchStart===null||!running)return;let r=stage.getBoundingClientRect();x=Math.max(.06,Math.min(.94,(e.clientX-r.left)/r.width));setBasket()});stage.addEventListener("pointerup",()=>touchStart=null);stage.addEventListener("pointercancel",()=>touchStart=null);
+</script>
+</body></html>
